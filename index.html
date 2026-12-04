@@ -3,29 +3,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My Finance</title>
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--tx:#1c2430;--mu:#6b7684;--ac:#0f766e;--rd:#dc2626;--gr:#16a34a;--bd:#e3e6ea}
-@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232c;--tx:#e8ecf1;--mu:#93a0af;--ac:#2dd4bf;--rd:#f87171;--gr:#4ade80;--bd:#2c3642}}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top) 0 80px}
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1c2430;--mu:#6b7684;--ac:#0f766e;--rd:#dc2626;--gr:#16a34a;--bd:#e3e6ea;--bgi:linear-gradient(160deg,var(--tint,#d9f2ee) 0%,#f4f6fb 45%,#e6e4fa 100%)}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232c;--tx:#e8ecf1;--mu:#93a0af;--ac:#2dd4bf;--rd:#f87171;--gr:#4ade80;--bd:#2c3642;--bgi:linear-gradient(160deg,var(--tint,#08262b) 0%,#12161c 50%,#1d1838 100%)}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bgi) fixed,var(--bg);color:var(--tx);padding:env(safe-area-inset-top) 0 130px}
 main{max-width:600px;margin:auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
-h2{margin:0 0 10px;font-size:18px}h3{margin:0 0 8px;font-size:15px;color:var(--ac)}.mu{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;border-top:5px solid var(--pc,var(--bd));padding:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(15,60,70,.08)}
+h2{margin:0 0 12px;font-size:19px;color:var(--pc,var(--tx))}h3{margin:0 0 8px;font-size:15px;color:var(--ac)}.mu{color:var(--mu);font-size:13px}
 .big{font-size:26px;font-weight:700}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px}
-button{padding:10px 14px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-size:15px;cursor:pointer}
-button.x{background:none;color:var(--rd);padding:4px 8px}button.s{background:var(--bd);color:var(--tx)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:14px 2px;font-size:12px}nav button.on{color:var(--ac);font-weight:700}
-.bar{height:10px;background:var(--bd);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
-.neg{color:var(--rd)}.pos{color:var(--gr)}.hide{display:none}
+input,select{width:100%;padding:14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font-size:16px}
+button{padding:14px 20px;min-height:48px;border:0;border-radius:12px;background:var(--pc,var(--ac));color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+button.x{background:none;color:var(--rd);padding:10px 14px;font-size:18px;min-height:44px}button.s{background:var(--bd);color:var(--tx)}
+nav{overflow-x:auto;position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--bd)}
+nav button{flex:1;min-width:62px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:16px;color:#fff;font-size:12px;font-weight:700;opacity:.72}nav button span{font-size:24px;line-height:1}nav button.on{opacity:1;transform:translateY(-4px);box-shadow:0 6px 14px rgba(0,0,0,.3);outline:3px solid rgba(255,255,255,.85)}
+.bar{height:10px;background:var(--bd);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pc,var(--ac))}
+.neg{color:var(--rd)}.pos{color:var(--gr)}.hide{display:none}.tk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--tx);border:1px solid var(--bd);margin-bottom:10px;min-height:54px}.tk.done{background:var(--pc,var(--ac));color:#fff;border-color:var(--pc,var(--ac))}.hd{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;color:#fff;font-size:22px;font-weight:800;margin-bottom:14px;box-shadow:0 8px 20px rgba(0,0,0,.2)}.hd span{font-size:36px;line-height:1}.mb{margin-left:auto;min-height:48px;padding:8px 16px;background:rgba(255,255,255,.28);color:#fff;font-size:24px;border-radius:14px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:none}#dr{position:fixed;top:0;bottom:0;left:0;width:80%;max-width:330px;background:var(--card);z-index:50;transform:translateX(-105%);transition:transform .25s;padding:calc(14px + env(safe-area-inset-top)) 14px 20px;overflow-y:auto;box-shadow:6px 0 24px rgba(0,0,0,.35)}body.dopen #dr{transform:none}body.dopen #ov{display:block}.tk span{font-size:22px}
 </style></head><body><main>
-<div id="dash"></div><div id="liab" class="hide"></div><div id="inv" class="hide"></div><div id="cry" class="hide"></div><div id="mon" class="hide"></div><div id="set" class="hide"></div>
-</main><nav id="nav"></nav>
+<div id="dash"></div><div id="liab" class="hide"></div><div id="inv" class="hide"></div><div id="cry" class="hide"></div><div id="mon" class="hide"></div><div id="home" class="hide"></div><div id="day" class="hide"></div><div id="set" class="hide"></div>
+</main><nav id="nav"></nav><div id="ov" onclick="closeD()"></div><aside id="dr"></aside>
 <script>
 const $=id=>document.getElementById(id);
-const PLAT=['WazirX','CoinDCX','Binance','Bybit','Coinbase','Mudrex','Other'],CUR=['INR','SAR'],TABS=['dash','liab','inv','cry','mon','set'];
-let S={liabilities:[],investments:[],tx:[],crypto:[],url:'',pin:''},tab='dash',msg='';
+const PLAT=['ZebPay','Delta Exchange','CoinDCX','Binance','Bybit','Coinbase','Mudrex','Other'],CUR=['INR','SAR'],ACC={INR:'INR ACCOUNT',SAR:'SAR ACCOUNT',HOME:'HOME ACCOUNT'},ACOL={INR:'#2563eb',SAR:'#16a34a',HOME:'#ec4899'},AIC={INR:'🇮🇳',SAR:'🇸🇦',HOME:'🏠'},TABS=['dash','liab','inv','cry','mon','home','day','set'],
+PR=['Thahajjud','Fajr','Duhar','Asar','Magrib','Isha'],TK=['Work out','Learn something','Activities','Swalath and Dua'],ALL=[...PR,...TK],
+COL=['#0f766e','#dc2626','#16a34a','#f59e0b','#2563eb','#ec4899','#7c3aed','#475569'],COL2=['#14b8a6','#f97316','#65a30d','#ef4444','#06b6d4','#f472b6','#db2777','#64748b'],IC=['🏠','💳','📈','🪙','💰','🏡','🕌','🔄'],
+HT=['My Finance','Debts & Borrowed','Investments & Lent','Crypto Capital & P&L','Income & Expenses','HOME ACCOUNT','Daily Tasks','Sync & Backup'];
+let S={liabilities:[],investments:[],tx:[],crypto:[],daily:{},home:[],url:'',pin:''},tab='dash',msg='';
 try{Object.assign(S,JSON.parse(localStorage.getItem('fin')||'{}'))}catch(e){}
+const mig=()=>S.crypto.forEach(x=>{if(x.platform=='WazirX')x.platform='ZebPay'});mig();
 const cu=x=>x.cur||'INR';
 const fmt=(n,c)=>(c=='SAR'?'SAR ':'₹')+(+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const sc=(a,c,k)=>a.filter(x=>cu(x)==c).reduce((t,x)=>t+(+x[k]||0),0);
@@ -34,17 +39,42 @@ const cls=n=>n<0?'neg':'pos';
 function save(){try{localStorage.setItem('fin',JSON.stringify(S))}catch(e){}push();render()}
 async function push(){
   if(!S.url)return;
-  try{await fetch(S.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.pin,liabilities:S.liabilities,investments:S.investments,tx:S.tx,crypto:S.crypto})});msg='Synced '+new Date().toLocaleTimeString()}catch(e){msg='Offline – will sync on next change'}
+  try{await fetch(S.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.pin,liabilities:S.liabilities,investments:S.investments,tx:S.tx,crypto:S.crypto,home:S.home,daily:Object.entries(S.daily).map(([d,v])=>({id:d,day:new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long'}),...v}))})});msg='Synced '+new Date().toLocaleTimeString()}catch(e){msg='Offline – will sync on next change'}
   if(tab=='set')render()}
 async function pull(){
   try{const r=await(await fetch(S.url+'?pin='+encodeURIComponent(S.pin))).json();
     if(r.error)return msg='Wrong PIN',render();
-    S.liabilities=r.liabilities;S.investments=r.investments;S.tx=r.tx||[];S.crypto=r.crypto||[];msg='Loaded from Sheet';save()}catch(e){msg='Could not reach Sheet';render()}}
-function nav(){const l=['Home','Debts','Invest','Crypto','Money','Sync'];
-  $('nav').innerHTML=TABS.map((k,i)=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';render()">${l[i]}</button>`).join('')}
-const curSel=id=>`<select id="${id}"><option>INR</option><option>SAR</option></select>`;
-const today=()=>new Date().toISOString().slice(0,10);
-const cpl=()=>S.crypto.filter(x=>x.kind).reduce((t,x)=>t+(x.kind=='Profit'?1:-1)*(+x.amount||0),0);
+    S.liabilities=r.liabilities;S.investments=r.investments;S.tx=r.tx||[];S.crypto=r.crypto||[];mig();S.home=r.home||[];S.daily={};(r.daily||[]).forEach(o=>{const{id,day,...v}=o;S.daily[id]=v});msg='Loaded from Sheet';save()}catch(e){msg='Could not reach Sheet';render()}}
+function nav(){const l=['Home','Debts','Invest','Crypto','Money','Home','Daily','Sync'];
+  $('nav').innerHTML=TABS.map((k,i)=>`<button class="${tab==k?'on':''}" style="background:${COL[i]}" onclick="tab='${k}';render()"><span>${IC[i]}</span>${l[i]}</button>`).join('')}
+const curSel=id=>`<select id="${id}"><option value="INR">INR ACCOUNT</option><option value="SAR">SAR ACCOUNT</option></select>`;
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date());
+let dsel=today();
+function shift(n){const t=new Date(dsel+'T12:00:00');t.setDate(t.getDate()+n);dsel=iso(t);render()}
+function tgl(i){const d=S.daily[dsel]=S.daily[dsel]||{},k=ALL[i];d[k]=d[k]?0:1;save()}
+function setN(i,val){const d=S.daily[dsel]=S.daily[dsel]||{};d[TK[i]+' note']=val;save()}
+function renderDay(){
+  const d=S.daily[dsel]||{},pn=PR.filter(p=>d[p]).length,tn=TK.filter(k=>d[k]).length;
+  const row=(k,i)=>`<button class="tk ${d[k]?'done':''}" onclick="tgl(${i})"><span>${d[k]?'✅':'⬜'}</span>${k}</button>`;
+  const days=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-i);const k=iso(t),e=S.daily[k]||{};return{k,w:t.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'}),p:PR.filter(x=>e[x]).length,t:TK.filter(x=>e[x]).length}});
+  $('day').innerHTML=`<div class="card"><div style="display:flex;gap:8px"><button class="s" onclick="shift(-1)">‹</button><input type="date" value="${dsel}" onchange="dsel=this.value||today();render()"><button class="s" onclick="shift(1)">›</button></div><div style="margin-top:12px;font-size:20px;font-weight:700">${new Date(dsel+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'})}${dsel==today()?' · Today':''}</div></div>
+  <div class="card"><h2>🕌 Prayers · ${pn}/6</h2><div class="bar" style="margin-bottom:12px"><i style="width:${pn/6*100}%"></i></div>${PR.map((k,i)=>row(k,i)).join('')}</div>
+  <div class="card"><h2>✅ Tasks · ${tn}/4</h2>${TK.map((k,i)=>row(k,i+6)+`<input placeholder="Note (optional)" value="${String(d[k+' note']||'').replace(/"/g,'&quot;')}" onchange="setN(${i},this.value)" style="margin:-2px 0 12px">`).join('')}</div>
+  <div class="card"><h2>📅 Last 7 days</h2>${days.map(x=>`<div class="row"><b>${x.w}</b><span class="mu">Prayers ${x.p}/6 · Tasks ${x.t}/4</span></div>`).join('')}</div>`}
+const cpl=()=>S.crypto.filter(x=>x.kind=='Profit'||x.kind=='Loss').reduce((t,x)=>t+(x.kind=='Profit'?1:-1)*(+x.amount||0),0);
+const ccap=()=>S.crypto.reduce((t,x)=>t+(x.kind=='Capital'?1:x.kind=='Withdraw'?-1:0)*(+x.amount||0),0);
+const hSum=(w,ym)=>S.home.filter(x=>(!w||x.to==w)&&(!ym||(x.date||'').slice(0,7)==ym)).reduce((t,x)=>t+(+x.amount||0),0);
+function homeCard(){const ym=today().slice(0,7);return`<div class="card" style="border-top-color:${ACOL.HOME}"><h3 style="color:${ACOL.HOME};font-size:19px">${AIC.HOME} ${ACC.HOME}</h3><div class="mu">Given to Father & Mother</div><div class="big">${fmt(hSum(),'INR')}</div>
+  <div class="g3" style="margin-top:10px"><div><div class="mu">This month</div><b>${fmt(hSum('',ym),'INR')}</b></div><div><div class="mu">Father</div><b>${fmt(hSum('Father'),'INR')}</b></div><div><div class="mu">Mother</div><b>${fmt(hSum('Mother'),'INR')}</b></div></div></div>`}
+function renderHome(){const ym=today().slice(0,7),h=[...S.home].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id).slice(0,60);
+  $('home').innerHTML=`<div class="card"><h2>➕ Give money</h2><div class="g2"><select id="hw"><option>Father</option><option>Mother</option></select><input id="ha" type="number" placeholder="Amount (₹)"></div>
+  <div class="g2" style="margin:8px 0"><input id="hn" list="needs" placeholder="Need (e.g. Medicine)"><input id="hd" type="date" value="${today()}"></div>
+  <datalist id="needs"><option>Medicine</option><option>Food</option><option>Hospital</option><option>Clothes</option><option>Bills</option><option>Household</option><option>Pocket money</option></datalist>
+  <input id="hm" placeholder="Note (optional)" style="margin-bottom:8px"><button onclick="addH()">Add</button></div>
+  <div class="card"><h2>📊 Summary</h2>${[['Total given','',''],['This month','',ym],['Father – total','Father',''],['Father – this month','Father',ym],['Mother – total','Mother',''],['Mother – this month','Mother',ym]].map(([l,w,m])=>`<div class="row"><span>${l}</span><b>${fmt(hSum(w,m),'INR')}</b></div>`).join('')}</div>
+  <div class="card"><h2>📝 Entries</h2>${h.map(x=>`<div class="row"><div><b>${x.to}</b>${x.need?' · '+x.need:''}<div class="mu">${x.date}${x.note?' · '+x.note:''}</div></div><div><b>${fmt(x.amount,'INR')}</b><button class="x" onclick="delH(${x.id})">✕</button></div></div>`).join('')||'<div class="mu">Nothing yet</div>'}</div>`}
+function addH(){if(!+v('ha'))return;S.home.push({id:Date.now(),date:v('hd')||today(),to:$('hw').value,amount:+v('ha'),need:v('hn'),note:v('hm')});save()}
+function delH(id){if(confirm('Delete?')){S.home=S.home.filter(x=>x.id!=id);save()}}
 function render(){
   nav();TABS.forEach(k=>$(k).classList.toggle('hide',k!=tab));
   const ym=today().slice(0,7),mt=S.tx.filter(x=>(x.date||'').slice(0,7)==ym);
@@ -52,41 +82,52 @@ function render(){
     const L=sc(S.liabilities,c,'balance'),V=sc(S.investments,c,'current'),
     gain=sc(S.investments,c,'current')-sc(S.investments,c,'invested'),cp=cpl(),
     inc=sc(mt.filter(x=>x.kind=='Income'),c,'amount'),exp=sc(mt.filter(x=>x.kind=='Expense'),c,'amount'),nw=V-L;
-    return`<div class="card"><h3>${c} account</h3><div class="mu">Net worth</div><div class="big ${cls(nw)}">${fmt(nw,c)}</div>
-    <div class="g2" style="margin-top:10px"><div><div class="mu">Liabilities</div><b class="neg">${fmt(L,c)}</b></div><div><div class="mu">Investments</div><b>${fmt(V,c)}</b></div>
-    <div><div class="mu">Investment P&L</div><b class="${cls(gain)}">${sg(gain)}</b></div>${c=='INR'?`<div><div class="mu">Crypto P&L</div><b class="${cls(cp)}">${sg(cp)}</b></div>`:''}</div>
-    <div class="row" style="margin-top:10px"><span class="mu">This month</span><span><span class="pos">+${inc.toLocaleString('en-IN')}</span> / <span class="neg">−${exp.toLocaleString('en-IN')}</span> = <b class="${cls(inc-exp)}">${sg(inc-exp)}</b></span></div></div>`}).join('');
-  $('liab').innerHTML=`<div class="card"><h2>Add liability</h2>
+    return`<div class="card" style="border-top-color:${ACOL[c]}"><h3 style="color:${ACOL[c]};font-size:19px">${AIC[c]} ${ACC[c]}</h3><div class="mu">${c=='HOME'?'Balance (Lent − Borrowed)':'Net worth'}</div><div class="big ${cls(nw)}">${fmt(nw,c)}</div>
+    <div class="g2" style="margin-top:10px"><div><div class="mu">${c=='HOME'?'Borrowed':'Liabilities'}</div><b class="neg">${fmt(L,c)}</b></div><div><div class="mu">${c=='HOME'?'Lent':'Investments'}</div><b>${fmt(V,c)}</b></div>
+    ${c=='HOME'?'':`<div><div class="mu">Investment P&L</div><b class="${cls(gain)}">${sg(gain)}</b></div>`}${c=='INR'?`<div><div class="mu">Crypto P&L</div><b class="${cls(cp)}">${sg(cp)}</b></div><div><div class="mu">Crypto capital</div><b>${fmt(ccap(),'INR')}</b></div>`:''}</div>
+    <div class="row" style="margin-top:10px"><span class="mu">This month</span><span><span class="pos">+${inc.toLocaleString('en-IN')}</span> / <span class="neg">−${exp.toLocaleString('en-IN')}</span> = <b class="${cls(inc-exp)}">${sg(inc-exp)}</b></span></div></div>`}).join('')+homeCard();
+  $('liab').innerHTML=`<div class="card"><h2>➕ Add liability</h2>
   <input id="ln" placeholder="Name (e.g. Car loan, Friend)"><div class="g3" style="margin:8px 0"><input id="lt" type="number" placeholder="Total"><input id="lb" type="number" placeholder="Balance left">${curSel('lc')}</div><button onclick="addL()">Add</button></div>
-  <div class="card"><h2>Liabilities</h2><div class="mu">${CUR.map(c=>c+': '+fmt(sc(S.liabilities,c,'balance'),c)).join(' · ')}</div>${S.liabilities.map((x,i)=>`<div class="row"><div><b>${x.name}</b>
-  <div class="bar" style="margin-top:4px;width:160px"><i style="width:${x.total?Math.max(0,(1-x.balance/x.total)*100):0}%"></i></div><div class="mu">of ${fmt(x.total,cu(x))} paid off</div></div>
+  <div class="card"><h2>💳 Liabilities</h2><div class="mu">${CUR.map(c=>(c=='HOME'?'Home (Borrowed)':c)+': '+fmt(sc(S.liabilities,c,'balance'),c)).join(' · ')}</div>${S.liabilities.map((x,i)=>`<div class="row"><div><b>${x.name}</b>
+  <div class="bar" style="margin-top:4px;width:160px"><i style="width:${x.total?Math.max(0,(1-x.balance/x.total)*100):0}%"></i></div><div class="mu">${cu(x)=='HOME'?'Borrowed · ':''}of ${fmt(x.total,cu(x))} paid off</div></div>
   <div style="text-align:right"><b class="neg">${fmt(x.balance,cu(x))}</b><br><button onclick="pay(${i})">Pay</button> <button class="s" onclick="upd('liabilities',${i},'balance','Balance left')">Edit</button><button class="x" onclick="del('liabilities',${i})">✕</button></div></div>`).join('')||'<div class="mu">None yet</div>'}</div>`;
-  $('inv').innerHTML=`<div class="card"><h2>Add investment</h2>
+  $('inv').innerHTML=`<div class="card"><h2>➕ Add investment</h2>
   <input id="in" placeholder="Name (e.g. Nifty SIP, Gold)"><div class="g3" style="margin:8px 0"><select id="it"><option>SIP</option><option>FD</option><option>Stock</option><option>Gold</option><option>Other</option></select><input id="ii" type="number" placeholder="Invested">${curSel('ik')}</div>
   <input id="ic" type="number" placeholder="Current value" style="margin-bottom:8px"><button onclick="addI()">Add</button><div class="mu" style="margin-top:6px">For crypto, use the Crypto tab.</div></div>
-  <div class="card"><h2>Investments</h2><div class="mu">${CUR.map(c=>c+': '+fmt(sc(S.investments,c,'current'),c)).join(' · ')}</div>${S.investments.map((x,i)=>{const g=x.current-x.invested;return`<div class="row"><div><b>${x.name}</b><div class="mu">${x.type} · invested ${fmt(x.invested,cu(x))}</div></div>
+  <div class="card"><h2>📈 Investments</h2><div class="mu">${CUR.map(c=>(c=='HOME'?'Home (Lent)':c)+': '+fmt(sc(S.investments,c,'current'),c)).join(' · ')}</div>${S.investments.map((x,i)=>{const g=x.current-x.invested;return`<div class="row"><div><b>${x.name}</b><div class="mu">${cu(x)=='HOME'?'Lent · ':''}${x.type} · invested ${fmt(x.invested,cu(x))}</div></div>
   <div style="text-align:right"><b>${fmt(x.current,cu(x))}</b><div class="mu ${cls(g)}">${sg(g)}</div><button class="s" onclick="upd('investments',${i},'current','Current value')">Update</button><button class="x" onclick="del('investments',${i})">✕</button></div></div>`}).join('')||'<div class="mu">None yet</div>'}</div>`;
-  const cr=S.crypto.filter(x=>x.kind).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id),sm=k=>cr.filter(x=>x.kind==k).reduce((t,x)=>t+(+x.amount||0),0),tp=cpl(),
-  plats=[...new Set(cr.map(x=>x.platform))];
-  $('cry').innerHTML=`<div class="card"><h2>Crypto profit / loss (INR)</h2>
-  <div class="g2"><select id="cl">${PLAT.map(x=>`<option>${x}</option>`).join('')}</select><select id="ck"><option>Profit</option><option>Loss</option></select></div>
+  const cr=S.crypto.filter(x=>x.kind).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id),sm=k=>cr.filter(x=>x.kind==k).reduce((t,x)=>t+(+x.amount||0),0),tp=sm('Profit')-sm('Loss'),cap=sm('Capital')-sm('Withdraw'),
+  plats=[...new Set(cr.map(x=>x.platform))],sgn={Capital:1,Profit:1,Withdraw:-1,Loss:-1},kc={Profit:'pos',Loss:'neg',Withdraw:'neg'};
+  $('cry').innerHTML=`<div class="card"><h2>🪙 Crypto entry (INR)</h2>
+  <div class="g2"><select id="cl">${PLAT.map(x=>`<option>${x}</option>`).join('')}</select><select id="ck"><option value="Capital">💵 Capital added</option><option value="Withdraw">🏧 Withdraw</option><option value="Profit">📈 Profit</option><option value="Loss">📉 Loss</option></select></div>
   <div class="g2" style="margin:8px 0"><input id="ca" type="number" step="any" placeholder="Amount (₹)"><input id="cd" type="date" value="${today()}"></div>
   <input id="cn" placeholder="Note (optional)" style="margin-bottom:8px"><button onclick="addC()">Add</button></div>
-  <div class="card"><h2>Summary</h2><div class="g3"><div><div class="mu">Profit</div><b class="pos">${fmt(sm('Profit'),'INR')}</b></div><div><div class="mu">Loss</div><b class="neg">${fmt(sm('Loss'),'INR')}</b></div><div><div class="mu">Net</div><b class="${cls(tp)}">${sg(tp)}</b></div></div>
-  ${plats.map(pl=>{const n=cr.filter(x=>x.platform==pl).reduce((t,x)=>t+(x.kind=='Profit'?1:-1)*x.amount,0);return`<div class="row"><span>${pl}</span><b class="${cls(n)}">${sg(n)}</b></div>`}).join('')}</div>
-  <div class="card"><h2>Entries</h2>${cr.slice(0,60).map(x=>`<div class="row"><div><b>${x.platform}</b><div class="mu">${x.date}${x.note?' · '+x.note:''}</div></div><div><b class="${x.kind=='Profit'?'pos':'neg'}">${x.kind=='Profit'?'+':'−'}${fmt(x.amount,'INR')}</b><button class="x" onclick="delC(${x.id})">✕</button></div></div>`).join('')||'<div class="mu">Nothing yet</div>'}</div>`;
+  <div class="card"><h2>📊 Summary</h2><div class="g2"><div><div class="mu">Capital (net)</div><b>${fmt(cap,'INR')}</b></div><div><div class="mu">Balance (capital + P&L)</div>${cap?`<b class="${cls(cap+tp)}">${fmt(cap+tp,'INR')}</b>`:'<span class="mu">Add capital to see</span>'}</div>
+  <div><div class="mu">Profit</div><b class="pos">${fmt(sm('Profit'),'INR')}</b></div><div><div class="mu">Loss</div><b class="neg">${fmt(sm('Loss'),'INR')}</b></div></div>
+  <div class="row"><span>Net P&L</span><b class="${cls(tp)}">${sg(tp)}</b></div>
+  ${plats.map(pl=>{const e=cr.filter(x=>x.platform==pl),c2=e.filter(x=>x.kind=='Capital'||x.kind=='Withdraw').reduce((t,x)=>t+sgn[x.kind]*x.amount,0),n=e.filter(x=>x.kind=='Profit'||x.kind=='Loss').reduce((t,x)=>t+sgn[x.kind]*x.amount,0);return`<div class="row"><div><b>${pl}</b>${c2?`<div class="mu">Capital ${fmt(c2,'INR')}</div>`:''}</div><div style="text-align:right"><b class="${cls(n)}">${sg(n)}</b>${c2?`<div class="mu">Balance ${fmt(c2+n,'INR')}</div>`:''}</div></div>`}).join('')}</div>
+  <div class="card"><h2>📝 Entries</h2>${cr.slice(0,60).map(x=>`<div class="row"><div><b>${x.platform}</b> · ${x.kind}<div class="mu">${x.date}${x.note?' · '+x.note:''}</div></div><div><b class="${kc[x.kind]||''}">${sgn[x.kind]>0?'+':'−'}${fmt(x.amount,'INR')}</b><button class="x" onclick="delC(${x.id})">✕</button></div></div>`).join('')||'<div class="mu">Nothing yet</div>'}</div>`;
   const list=[...S.tx].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id).slice(0,40);
-  $('mon').innerHTML=`<div class="card"><h2>Add income / expense</h2>
+  $('mon').innerHTML=`<div class="card"><h2>➕ Add income / expense</h2>
   <div class="g3"><select id="mk"><option>Expense</option><option>Income</option></select><input id="ma" type="number" placeholder="Amount">${curSel('mc')}</div>
   <div class="g2" style="margin:8px 0"><input id="mg" list="cats" placeholder="Category"><input id="md" type="date" value="${today()}"></div>
   <datalist id="cats"><option>Salary</option><option>Business</option><option>Food</option><option>Rent</option><option>Travel</option><option>Bills</option><option>Shopping</option><option>Family</option><option>Loan payment</option></datalist>
   <input id="mn" placeholder="Note (optional)" style="margin-bottom:8px"><button onclick="addT()">Add</button></div>
-  <div class="card"><h2>This month</h2>${CUR.map(c=>`<div class="row"><b>${c}</b><span><span class="pos">+${fmt(sc(mt.filter(x=>x.kind=='Income'),c,'amount'),c)}</span> <span class="neg">−${fmt(sc(mt.filter(x=>x.kind=='Expense'),c,'amount'),c)}</span></span></div>`).join('')}</div>
-  <div class="card"><h2>Recent</h2>${list.map(x=>`<div class="row"><div><b>${x.cat||x.kind}</b><div class="mu">${x.date}${x.note?' · '+x.note:''}</div></div><div><b class="${x.kind=='Income'?'pos':'neg'}">${x.kind=='Income'?'+':'−'}${fmt(x.amount,cu(x))}</b><button class="x" onclick="delT(${x.id})">✕</button></div></div>`).join('')||'<div class="mu">Nothing yet</div>'}</div>`;
-  $('set').innerHTML=`<div class="card"><h2>Google Sheet sync</h2><div class="mu" style="margin-bottom:8px">Paste your Apps Script Web App URL and PIN.</div>
+  <div class="card"><h2>🗓️ This month</h2>${CUR.map(c=>`<div class="row"><b>${ACC[c]}</b><span><span class="pos">+${fmt(sc(mt.filter(x=>x.kind=='Income'),c,'amount'),c)}</span> <span class="neg">−${fmt(sc(mt.filter(x=>x.kind=='Expense'),c,'amount'),c)}</span></span></div>`).join('')}</div>
+  <div class="card"><h2>🕑 Recent</h2>${list.map(x=>`<div class="row"><div><b>${x.cat||x.kind}</b><div class="mu">${x.date}${x.note?' · '+x.note:''}</div></div><div><b class="${x.kind=='Income'?'pos':'neg'}">${x.kind=='Income'?'+':'−'}${fmt(x.amount,cu(x))}</b><button class="x" onclick="delT(${x.id})">✕</button></div></div>`).join('')||'<div class="mu">Nothing yet</div>'}</div>`;
+  renderDay();renderHome();
+  $('set').innerHTML=`<div class="card"><h2>🔄 Google Sheet sync</h2><div class="mu" style="margin-bottom:8px">Paste your Apps Script Web App URL and PIN.</div>
   <input id="su" placeholder="Web app URL" value="${S.url||''}"><input id="sp" type="password" placeholder="PIN" value="${S.pin||''}" style="margin:8px 0">
   <div class="g2"><button onclick="S.url=$('su').value.trim();S.pin=$('sp').value;save();push()">Save & push</button><button class="s" onclick="S.url=$('su').value.trim();S.pin=$('sp').value;pull()">Load from Sheet</button></div>
-  <div class="mu" style="margin-top:10px">${msg}</div></div>`}
+  <div class="mu" style="margin-top:10px">${msg}</div></div>`;
+  decorate()}
+function decorate(){
+  const n=TABS.indexOf(tab);document.querySelector('main').style.setProperty('--pc',COL[n]);document.body.style.setProperty('--tint',COL[n]+'44');
+  TABS.forEach((k,i)=>$(k).insertAdjacentHTML('afterbegin',`<div class="hd" style="background:linear-gradient(135deg,${COL[i]},${COL2[i]})"><span>${IC[i]}</span>${HT[i]}<button class="mb" onclick="openD()">☰</button></div>`));
+  $('dr').innerHTML=`<div style="font-size:22px;font-weight:800;margin:6px 0 16px">💼 My Finance</div>${TABS.map((k,i)=>`<button onclick="goTo('${k}')" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:10px;background:linear-gradient(135deg,${COL[i]},${COL2[i]});${tab==k?'outline:3px solid var(--tx)':'opacity:.85'}"><span style="font-size:26px">${IC[i]}</span>${HT[i]}</button>`).join('')}<div class="mu" style="margin-top:14px">${msg}</div>`}
+function openD(){document.body.classList.add('dopen')}
+function closeD(){document.body.classList.remove('dopen')}
+function goTo(k){tab=k;closeD();render();scrollTo(0,0)}
 const v=id=>$(id).value.trim();
 function addL(){if(!v('ln'))return;S.liabilities.push({id:Date.now(),name:v('ln'),total:+v('lt')||+v('lb'),balance:+v('lb')||+v('lt'),cur:$('lc').value});save()}
 function addI(){if(!v('in'))return;S.investments.push({id:Date.now(),name:v('in'),type:$('it').value,invested:+v('ii'),current:+v('ic')||+v('ii'),cur:$('ik').value});save()}
