@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Finance</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1c2430;--mu:#6b7684;--ac:#0f766e;--rd:#dc2626;--gr:#16a34a;--bd:#e3e6ea}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232c;--tx:#e8ecf1;--mu:#93a0af;--ac:#2dd4bf;--rd:#f87171;--gr:#4ade80;--bd:#2c3642}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top) 0 80px}
+main{max-width:600px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 10px;font-size:18px}h3{margin:0 0 8px;font-size:15px;color:var(--ac)}.mu{color:var(--mu);font-size:13px}
+.big{font-size:26px;font-weight:700}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px}
+button{padding:10px 14px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-size:15px;cursor:pointer}
+button.x{background:none;color:var(--rd);padding:4px 8px}button.s{background:var(--bd);color:var(--tx)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:14px 2px;font-size:12px}nav button.on{color:var(--ac);font-weight:700}
+.bar{height:10px;background:var(--bd);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.neg{color:var(--rd)}.pos{color:var(--gr)}.hide{display:none}
+</style></head><body><main>
+<div id="dash"></div><div id="liab" class="hide"></div><div id="inv" class="hide"></div><div id="cry" class="hide"></div><div id="mon" class="hide"></div><div id="set" class="hide"></div>
+</main><nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id);
+const PLAT=['WazirX','CoinDCX','Binance','Bybit','Coinbase','Mudrex','Other'],CUR=['INR','SAR'],TABS=['dash','liab','inv','cry','mon','set'];
+let S={liabilities:[],investments:[],tx:[],crypto:[],url:'',pin:''},tab='dash',msg='';
+try{Object.assign(S,JSON.parse(localStorage.getItem('fin')||'{}'))}catch(e){}
+const cu=x=>x.cur||'INR';
+const fmt=(n,c)=>(c=='SAR'?'SAR ':'₹')+(+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const sc=(a,c,k)=>a.filter(x=>cu(x)==c).reduce((t,x)=>t+(+x[k]||0),0);
+const sg=n=>(n>=0?'+':'−')+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const cls=n=>n<0?'neg':'pos';
+function save(){try{localStorage.setItem('fin',JSON.stringify(S))}catch(e){}push();render()}
+async function push(){
+  if(!S.url)return;
+  try{await fetch(S.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.pin,liabilities:S.liabilities,investments:S.investments,tx:S.tx,crypto:S.crypto})});msg='Synced '+new Date().toLocaleTimeString()}catch(e){msg='Offline – will sync on next change'}
+  if(tab=='set')render()}
+async function pull(){
+  try{const r=await(await fetch(S.url+'?pin='+encodeURIComponent(S.pin))).json();
+    if(r.error)return msg='Wrong PIN',render();
+    S.liabilities=r.liabilities;S.investments=r.investments;S.tx=r.tx||[];S.crypto=r.crypto||[];msg='Loaded from Sheet';save()}catch(e){msg='Could not reach Sheet';render()}}
+function nav(){const l=['Home','Debts','Invest','Crypto','Money','Sync'];
+  $('nav').innerHTML=TABS.map((k,i)=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';render()">${l[i]}</button>`).join('')}
+const curSel=id=>`<select id="${id}"><option>INR</option><option>SAR</option></select>`;
+const today=()=>new Date().toISOString().slice(0,10);
+const cpl=()=>S.crypto.filter(x=>x.kind).reduce((t,x)=>t+(x.kind=='Profit'?1:-1)*(+x.amount||0),0);
+function render(){
+  nav();TABS.forEach(k=>$(k).classList.toggle('hide',k!=tab));
+  const ym=today().slice(0,7),mt=S.tx.filter(x=>(x.date||'').slice(0,7)==ym);
+  $('dash').innerHTML=CUR.map(c=>{
+    const L=sc(S.liabilities,c,'balance'),V=sc(S.investments,c,'current'),
+    gain=sc(S.investments,c,'current')-sc(S.investments,c,'invested'),cp=cpl(),
+    inc=sc(mt.filter(x=>x.kind=='Income'),c,'amount'),exp=sc(mt.filter(x=>x.kind=='Expense'),c,'amount'),nw=V-L;
+    return`<div class="card"><h3>${c} account</h3><div class="mu">Net worth</div><div class="big ${cls(nw)}">${fmt(nw,c)}</div>
+    <div class="g2" style="margin-top:10px"><div><div class="mu">Liabilities</div><b class="neg">${fmt(L,c)}</b></div><div><div class="mu">Investments</div><b>${fmt(V,c)}</b></div>
+    <div><div class="mu">Investment P&L</div><b class="${cls(gain)}">${sg(gain)}</b></div>${c=='INR'?`<div><div class="mu">Crypto P&L</div><b class="${cls(cp)}">${sg(cp)}</b></div>`:''}</div>
+    <div class="row" style="margin-top:10px"><span class="mu">This month</span><span><span class="pos">+${inc.toLocaleString('en-IN')}</span> / <span class="neg">−${exp.toLocaleString('en-IN')}</span> = <b class="${cls(inc-exp)}">${sg(inc-exp)}</b></span></div></div>`}).join('');
+  $('liab').innerHTML=`<div class="card"><h2>Add liability</h2>
+  <input id="ln" placeholder="Name (e.g. Car loan, Friend)"><div class="g3" style="margin:8px 0"><input id="lt" type="number" placeholder="Total"><input id="lb" type="number" placeholder="Balance left">${curSel('lc')}</div><button onclick="addL()">Add</button></div>
+  <div class="card"><h2>Liabilities</h2><div class="mu">${CUR.map(c=>c+': '+fmt(sc(S.liabilities,c,'balance'),c)).join(' · ')}</div>${S.liabilities.map((x,i)=>`<div class="row"><div><b>${x.name}</b>
+  <div class="bar" style="margin-top:4px;width:160px"><i style="width:${x.total?Math.max(0,(1-x.balance/x.total)*100):0}%"></i></div><div class="mu">of ${fmt(x.total,cu(x))} paid off</div></div>
+  <div style="text-align:right"><b class="neg">${fmt(x.balance,cu(x))}</b><br><button onclick="pay(${i})">Pay</button> <button class="s" onclick="upd('liabilities',${i},'balance','Balance left')">Edit</button><button class="x" onclick="del('liabilities',${i})">✕</button></div></div>`).join('')||'<div class="mu">None yet</div>'}</div>`;
+  $('inv').innerHTML=`<div class="card"><h2>Add investment</h2>
+  <input id="in" placeholder="Name (e.g. Nifty SIP, Gold)"><div class="g3" style="margin:8px 0"><select id="it"><option>SIP</option><option>FD</option><option>Stock</option><option>Gold</option><option>Other</option></select><input id="ii" type="number" placeholder="Invested">${curSel('ik')}</div>
+  <input id="ic" type="number" placeholder="Current value" style="margin-bottom:8px"><button onclick="addI()">Add</button><div class="mu" style="margin-top:6px">For crypto, use the Crypto tab.</div></div>
+  <div class="card"><h2>Investments</h2><div class="mu">${CUR.map(c=>c+': '+fmt(sc(S.investments,c,'current'),c)).join(' · ')}</div>${S.investments.map((x,i)=>{const g=x.current-x.invested;return`<div class="row"><div><b>${x.name}</b><div class="mu">${x.type} · invested ${fmt(x.invested,cu(x))}</div></div>
+  <div style="text-align:right"><b>${fmt(x.current,cu(x))}</b><div class="mu ${cls(g)}">${sg(g)}</div><button class="s" onclick="upd('investments',${i},'current','Current value')">Update</button><button class="x" onclick="del('investments',${i})">✕</button></div></div>`}).join('')||'<div class="mu">None yet</div>'}</div>`;
+  const cr=S.crypto.filter(x=>x.kind).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id),sm=k=>cr.filter(x=>x.kind==k).reduce((t,x)=>t+(+x.amount||0),0),tp=cpl(),
+  plats=[...new Set(cr.map(x=>x.platform))];
+  $('cry').innerHTML=`<div class="card"><h2>Crypto profit / loss (INR)</h2>
+  <div class="g2"><select id="cl">${PLAT.map(x=>`<option>${x}</option>`).join('')}</select><select id="ck"><option>Profit</option><option>Loss</option></select></div>
+  <div class="g2" style="margin:8px 0"><input id="ca" type="number" step="any" placeholder="Amount (₹)"><input id="cd" type="date" value="${today()}"></div>
+  <input id="cn" placeholder="Note (optional)" style="margin-bottom:8px"><button onclick="addC()">Add</button></div>
+  <div class="card"><h2>Summary</h2><div class="g3"><div><div class="mu">Profit</div><b class="pos">${fmt(sm('Profit'),'INR')}</b></div><div><div class="mu">Loss</div><b class="neg">${fmt(sm('Loss'),'INR')}</b></div><div><div class="mu">Net</div><b class="${cls(tp)}">${sg(tp)}</b></div></div>
+  ${plats.map(pl=>{const n=cr.filter(x=>x.platform==pl).reduce((t,x)=>t+(x.kind=='Profit'?1:-1)*x.amount,0);return`<div class="row"><span>${pl}</span><b class="${cls(n)}">${sg(n)}</b></div>`}).join('')}</div>
+  <div class="card"><h2>Entries</h2>${cr.slice(0,60).map(x=>`<div class="row"><div><b>${x.platform}</b><div class="mu">${x.date}${x.note?' · '+x.note:''}</div></div><div><b class="${x.kind=='Profit'?'pos':'neg'}">${x.kind=='Profit'?'+':'−'}${fmt(x.amount,'INR')}</b><button class="x" onclick="delC(${x.id})">✕</button></div></div>`).join('')||'<div class="mu">Nothing yet</div>'}</div>`;
+  const list=[...S.tx].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id).slice(0,40);
+  $('mon').innerHTML=`<div class="card"><h2>Add income / expense</h2>
+  <div class="g3"><select id="mk"><option>Expense</option><option>Income</option></select><input id="ma" type="number" placeholder="Amount">${curSel('mc')}</div>
+  <div class="g2" style="margin:8px 0"><input id="mg" list="cats" placeholder="Category"><input id="md" type="date" value="${today()}"></div>
+  <datalist id="cats"><option>Salary</option><option>Business</option><option>Food</option><option>Rent</option><option>Travel</option><option>Bills</option><option>Shopping</option><option>Family</option><option>Loan payment</option></datalist>
+  <input id="mn" placeholder="Note (optional)" style="margin-bottom:8px"><button onclick="addT()">Add</button></div>
+  <div class="card"><h2>This month</h2>${CUR.map(c=>`<div class="row"><b>${c}</b><span><span class="pos">+${fmt(sc(mt.filter(x=>x.kind=='Income'),c,'amount'),c)}</span> <span class="neg">−${fmt(sc(mt.filter(x=>x.kind=='Expense'),c,'amount'),c)}</span></span></div>`).join('')}</div>
+  <div class="card"><h2>Recent</h2>${list.map(x=>`<div class="row"><div><b>${x.cat||x.kind}</b><div class="mu">${x.date}${x.note?' · '+x.note:''}</div></div><div><b class="${x.kind=='Income'?'pos':'neg'}">${x.kind=='Income'?'+':'−'}${fmt(x.amount,cu(x))}</b><button class="x" onclick="delT(${x.id})">✕</button></div></div>`).join('')||'<div class="mu">Nothing yet</div>'}</div>`;
+  $('set').innerHTML=`<div class="card"><h2>Google Sheet sync</h2><div class="mu" style="margin-bottom:8px">Paste your Apps Script Web App URL and PIN.</div>
+  <input id="su" placeholder="Web app URL" value="${S.url||''}"><input id="sp" type="password" placeholder="PIN" value="${S.pin||''}" style="margin:8px 0">
+  <div class="g2"><button onclick="S.url=$('su').value.trim();S.pin=$('sp').value;save();push()">Save & push</button><button class="s" onclick="S.url=$('su').value.trim();S.pin=$('sp').value;pull()">Load from Sheet</button></div>
+  <div class="mu" style="margin-top:10px">${msg}</div></div>`}
+const v=id=>$(id).value.trim();
+function addL(){if(!v('ln'))return;S.liabilities.push({id:Date.now(),name:v('ln'),total:+v('lt')||+v('lb'),balance:+v('lb')||+v('lt'),cur:$('lc').value});save()}
+function addI(){if(!v('in'))return;S.investments.push({id:Date.now(),name:v('in'),type:$('it').value,invested:+v('ii'),current:+v('ic')||+v('ii'),cur:$('ik').value});save()}
+function addT(){if(!+v('ma'))return;S.tx.push({id:Date.now(),date:v('md')||today(),kind:$('mk').value,cat:v('mg'),amount:+v('ma'),cur:$('mc').value,note:v('mn')});save()}
+function addC(){if(!+v('ca'))return;S.crypto.push({id:Date.now(),date:v('cd')||today(),platform:$('cl').value,kind:$('ck').value,amount:Math.abs(+v('ca')),note:v('cn')});save()}
+function upd(c,i,k,l){const n=prompt(l+':',S[c][i][k]);if(n!==null&&!isNaN(n)){S[c][i][k]=+n;save()}}
+function pay(i){const x=S.liabilities[i],n=+prompt('Repayment amount ('+cu(x)+') for '+x.name+':');if(n>0){x.balance=Math.max(0,(+x.balance||0)-n);S.tx.push({id:Date.now(),date:today(),kind:'Expense',cat:'Loan payment',amount:n,cur:cu(x),note:x.name});save()}}
+function del(c,i){if(confirm('Delete?')){S[c].splice(i,1);save()}}
+function delT(id){if(confirm('Delete?')){S.tx=S.tx.filter(x=>x.id!=id);save()}}
+function delC(id){if(confirm('Delete?')){S.crypto=S.crypto.filter(x=>x.id!=id);save()}}
+render();
+</script></body></html>
