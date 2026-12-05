@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My Finance</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f766e"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--tx:#1c2430;--mu:#6b7684;--ac:#0f766e;--rd:#dc2626;--gr:#16a34a;--bd:#e3e6ea;--bgi:linear-gradient(160deg,var(--tint,#d9f2ee) 0%,#f4f6fb 45%,#e6e4fa 100%)}
 @media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232c;--tx:#e8ecf1;--mu:#93a0af;--ac:#2dd4bf;--rd:#f87171;--gr:#4ade80;--bd:#2c3642;--bgi:linear-gradient(160deg,var(--tint,#08262b) 0%,#12161c 50%,#1d1838 100%)}}
@@ -20,15 +21,15 @@ nav button{flex:1;min-width:62px;min-height:66px;display:flex;flex-direction:col
 .neg{color:var(--rd)}.pos{color:var(--gr)}.hide{display:none}.tk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--tx);border:1px solid var(--bd);margin-bottom:10px;min-height:54px}.tk.done{background:var(--pc,var(--ac));color:#fff;border-color:var(--pc,var(--ac))}.hd{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;color:#fff;font-size:22px;font-weight:800;margin-bottom:14px;box-shadow:0 8px 20px rgba(0,0,0,.2)}.hd span{font-size:36px;line-height:1}.mb{margin-left:auto;min-height:48px;padding:8px 16px;background:rgba(255,255,255,.28);color:#fff;font-size:24px;border-radius:14px}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:none}#dr{position:fixed;top:0;bottom:0;left:0;width:80%;max-width:330px;background:var(--card);z-index:50;transform:translateX(-105%);transition:transform .25s;padding:calc(14px + env(safe-area-inset-top)) 14px 20px;overflow-y:auto;box-shadow:6px 0 24px rgba(0,0,0,.35)}body.dopen #dr{transform:none}body.dopen #ov{display:block}.tk span{font-size:22px}
 </style></head><body><main>
-<div id="dash"></div><div id="liab" class="hide"></div><div id="inv" class="hide"></div><div id="cry" class="hide"></div><div id="mon" class="hide"></div><div id="home" class="hide"></div><div id="day" class="hide"></div><div id="set" class="hide"></div>
+<div id="dash"></div><div id="liab" class="hide"></div><div id="inv" class="hide"></div><div id="cry" class="hide"></div><div id="mon" class="hide"></div><div id="home" class="hide"></div><div id="day" class="hide"></div><div id="miss" class="hide"></div><div id="set" class="hide"></div>
 </main><nav id="nav"></nav><div id="ov" onclick="closeD()"></div><aside id="dr"></aside>
 <script>
 const $=id=>document.getElementById(id);
-const PLAT=['ZebPay','Delta Exchange','CoinDCX','Binance','Bybit','Coinbase','Mudrex','Other'],CUR=['INR','SAR'],ACC={INR:'INR ACCOUNT',SAR:'SAR ACCOUNT',HOME:'HOME ACCOUNT'},ACOL={INR:'#2563eb',SAR:'#16a34a',HOME:'#ec4899'},AIC={INR:'🇮🇳',SAR:'🇸🇦',HOME:'🏠'},TABS=['dash','liab','inv','cry','mon','home','day','set'],
+const PLAT=['ZebPay','Delta Exchange','CoinDCX','Binance','Bybit','Coinbase','Mudrex','Other'],CUR=['INR','SAR'],ACC={INR:'INR ACCOUNT',SAR:'SAR ACCOUNT',HOME:'HOME ACCOUNT'},ACOL={INR:'#2563eb',SAR:'#16a34a',HOME:'#ec4899'},AIC={INR:'🇮🇳',SAR:'🇸🇦',HOME:'🏠'},TABS=['dash','liab','inv','cry','mon','home','day','miss','set'],
 PR=['Thahajjud','Fajr','Duhar','Asar','Magrib','Isha'],TK=['Work out','Learn something','Activities','Swalath and Dua'],ALL=[...PR,...TK],
-COL=['#0f766e','#dc2626','#16a34a','#f59e0b','#2563eb','#ec4899','#7c3aed','#475569'],COL2=['#14b8a6','#f97316','#65a30d','#ef4444','#06b6d4','#f472b6','#db2777','#64748b'],IC=['🏠','💳','📈','🪙','💰','🏡','🕌','🔄'],
-HT=['My Finance','Debts & Borrowed','Investments & Lent','Crypto Capital & P&L','Income & Expenses','HOME ACCOUNT','Daily Tasks','Sync & Backup'];
-let S={liabilities:[],investments:[],tx:[],crypto:[],daily:{},home:[],url:'',pin:''},tab='dash',msg='';
+COL=['#0f766e','#dc2626','#16a34a','#f59e0b','#2563eb','#ec4899','#7c3aed','#ea580c','#475569'],COL2=['#14b8a6','#f97316','#65a30d','#ef4444','#06b6d4','#f472b6','#db2777','#fb923c','#64748b'],IC=['🏠','💳','📈','🪙','💰','🏡','🕌','⏳','🔄'],
+HT=['My Finance','Debts & Borrowed','Investments & Lent','Crypto Capital & P&L','Income & Expenses','HOME ACCOUNT','Daily Tasks','Missed Prayers','Sync & Backup'];
+let S={liabilities:[],investments:[],tx:[],crypto:[],daily:{},home:[],xfer:[],open:{INR:0,SAR:0},url:'',pin:''},tab='dash',msg='';
 try{Object.assign(S,JSON.parse(localStorage.getItem('fin')||'{}'))}catch(e){}
 const mig=()=>S.crypto.forEach(x=>{if(x.platform=='WazirX')x.platform='ZebPay'});mig();
 const cu=x=>x.cur||'INR';
@@ -39,13 +40,13 @@ const cls=n=>n<0?'neg':'pos';
 function save(){try{localStorage.setItem('fin',JSON.stringify(S))}catch(e){}push();render()}
 async function push(){
   if(!S.url)return;
-  try{await fetch(S.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.pin,liabilities:S.liabilities,investments:S.investments,tx:S.tx,crypto:S.crypto,home:S.home,daily:Object.entries(S.daily).map(([d,v])=>({id:d,day:new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long'}),...v}))})});msg='Synced '+new Date().toLocaleTimeString()}catch(e){msg='Offline – will sync on next change'}
+  try{await fetch(S.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:S.pin,liabilities:S.liabilities,investments:S.investments,tx:S.tx,crypto:S.crypto,home:S.home,xfer:S.xfer,open:S.open,daily:Object.entries(S.daily).map(([d,v])=>({id:d,day:new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long'}),...v}))})});msg='Synced '+new Date().toLocaleTimeString()}catch(e){msg='Offline – will sync on next change'}
   if(tab=='set')render()}
 async function pull(){
   try{const r=await(await fetch(S.url+'?pin='+encodeURIComponent(S.pin))).json();
     if(r.error)return msg='Wrong PIN',render();
-    S.liabilities=r.liabilities;S.investments=r.investments;S.tx=r.tx||[];S.crypto=r.crypto||[];mig();S.home=r.home||[];S.daily={};(r.daily||[]).forEach(o=>{const{id,day,...v}=o;S.daily[id]=v});msg='Loaded from Sheet';save()}catch(e){msg='Could not reach Sheet';render()}}
-function nav(){const l=['Home','Debts','Invest','Crypto','Money','Home','Daily','Sync'];
+    S.liabilities=r.liabilities;S.investments=r.investments;S.tx=r.tx||[];S.crypto=r.crypto||[];mig();S.home=r.home||[];S.xfer=r.xfer||[];S.open=r.open||S.open;S.daily={};(r.daily||[]).forEach(o=>{const{id,day,...v}=o;S.daily[id]=v});msg='Loaded from Sheet';save()}catch(e){msg='Could not reach Sheet';render()}}
+function nav(){const l=['Home','Debts','Invest','Crypto','Money','Home','Daily','Missed','Sync'];
   $('nav').innerHTML=TABS.map((k,i)=>`<button class="${tab==k?'on':''}" style="background:${COL[i]}" onclick="tab='${k}';render()"><span>${IC[i]}</span>${l[i]}</button>`).join('')}
 const curSel=id=>`<select id="${id}"><option value="INR">INR ACCOUNT</option><option value="SAR">SAR ACCOUNT</option></select>`;
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date());
@@ -55,7 +56,7 @@ function tgl(i){const d=S.daily[dsel]=S.daily[dsel]||{},k=ALL[i];d[k]=d[k]?0:1;s
 function setN(i,val){const d=S.daily[dsel]=S.daily[dsel]||{};d[TK[i]+' note']=val;save()}
 function renderDay(){
   const d=S.daily[dsel]||{},pn=PR.filter(p=>d[p]).length,tn=TK.filter(k=>d[k]).length;
-  const row=(k,i)=>`<button class="tk ${d[k]?'done':''}" onclick="tgl(${i})"><span>${d[k]?'✅':'⬜'}</span>${k}</button>`;
+  const row=(k,i)=>`<button class="tk ${d[k]?'done':''}" onclick="tgl(${i})"><span>${d[k]?'✅':'⬜'}</span>${k}${!d[k]&&d[k+' qada']?' <small>(Qada done)</small>':''}</button>`;
   const days=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-i);const k=iso(t),e=S.daily[k]||{};return{k,w:t.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'}),p:PR.filter(x=>e[x]).length,t:TK.filter(x=>e[x]).length}});
   $('day').innerHTML=`<div class="card"><div style="display:flex;gap:8px"><button class="s" onclick="shift(-1)">‹</button><input type="date" value="${dsel}" onchange="dsel=this.value||today();render()"><button class="s" onclick="shift(1)">›</button></div><div style="margin-top:12px;font-size:20px;font-weight:700">${new Date(dsel+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'})}${dsel==today()?' · Today':''}</div></div>
   <div class="card"><h2>🕌 Prayers · ${pn}/6</h2><div class="bar" style="margin-bottom:12px"><i style="width:${pn/6*100}%"></i></div>${PR.map((k,i)=>row(k,i)).join('')}</div>
@@ -66,7 +67,20 @@ const ccap=()=>S.crypto.reduce((t,x)=>t+(x.kind=='Capital'?1:x.kind=='Withdraw'?
 const hSum=(w,ym)=>S.home.filter(x=>(!w||x.to==w)&&(!ym||(x.date||'').slice(0,7)==ym)).reduce((t,x)=>t+(+x.amount||0),0);
 function homeCard(){const ym=today().slice(0,7);return`<div class="card" style="border-top-color:${ACOL.HOME}"><h3 style="color:${ACOL.HOME};font-size:19px">${AIC.HOME} ${ACC.HOME}</h3><div class="mu">Given to Father & Mother</div><div class="big">${fmt(hSum(),'INR')}</div>
   <div class="g3" style="margin-top:10px"><div><div class="mu">This month</div><b>${fmt(hSum('',ym),'INR')}</b></div><div><div class="mu">Father</div><b>${fmt(hSum('Father'),'INR')}</b></div><div><div class="mu">Mother</div><b>${fmt(hSum('Mother'),'INR')}</b></div></div></div>`}
-function renderHome(){const ym=today().slice(0,7),h=[...S.home].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id).slice(0,60);
+const FARD=PR.filter(p=>p!='Thahajjud'),wdn=k=>new Date(k+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});
+function missList(){const ks=Object.keys(S.daily).sort();if(!ks.length)return[];const t=today(),lim=new Date();lim.setDate(lim.getDate()-60);let st=ks[0];if(st<iso(lim))st=iso(lim);const o=[];
+  for(let d=new Date(st+'T12:00:00');iso(d)<t;d.setDate(d.getDate()+1)){const k=iso(d),e=S.daily[k]||{};FARD.forEach(p=>{if(!e[p]&&!e[p+' qada'])o.push({k,p})})}return o}
+function makeUp(k,p){const d=S.daily[k]=S.daily[k]||{};d[p+' qada']=today();save()}
+function undoUp(k,p){S.daily[k][p+' qada']=0;save()}
+function renderMiss(){const ms=missList(),by={};ms.forEach(x=>(by[x.k]=by[x.k]||[]).push(x.p));
+  const done=[];Object.entries(S.daily).forEach(([k,e])=>FARD.forEach(p=>{if(e[p+' qada']&&!e[p])done.push({k,p,on:e[p+' qada']})}));done.sort((a,b)=>String(b.on).localeCompare(String(a.on)));
+  $('miss').innerHTML=`<div class="card"><div class="g2"><div><div class="mu">Missed (last 60 days)</div><div class="big neg">${ms.length}</div></div><div><div class="mu">Made up (Qada)</div><div class="big pos">${done.length}</div></div></div><div class="mu" style="margin-top:8px">Counts the 5 daily prayers from the first day you used Daily, up to yesterday. Thahajjud is optional, so it is not counted.</div></div>
+  <div class="card"><h2>⏳ Missed prayers</h2>${Object.keys(by).sort().reverse().map(k=>`<div style="margin-bottom:12px"><b>${wdn(k)}</b>${by[k].map(p=>`<div class="row"><span>${p}</span><button onclick="makeUp('${k}','${p}')">✅ Done</button></div>`).join('')}</div>`).join('')||'<div class="mu">No missed prayers 🎉</div>'}</div>
+  <div class="card"><h2>✅ Made up</h2>${done.slice(0,30).map(x=>`<div class="row"><div><b>${x.p}</b> · ${wdn(x.k)}<div class="mu">Prayed on ${x.on}</div></div><button class="x" onclick="undoUp('${x.k}','${x.p}')">↩</button></div>`).join('')||'<div class="mu">Nothing yet</div>'}</div>`}
+function tradeBanner(){const tc={};S.crypto.filter(x=>x.kind=='Profit'||x.kind=='Loss').forEach(x=>tc[x.date]=(tc[x.date]||0)+1);
+  const td=tc[today()]||0,over=Object.entries(tc).filter(([d,n])=>n>3).sort().reverse().slice(0,5);
+  return`<div class="card" style="border-top-color:${td>3?'var(--rd)':td==3?'#f59e0b':'var(--gr)'}"><div class="mu">Trades today</div><div class="big ${td>3?'neg':''}">${td} / 3</div>${td>3?'<div class="neg" style="margin-top:8px;font-weight:700">⚠️ More than 3 trades today. Stop trading for the day!</div>':td==3?'<div style="margin-top:8px;color:#f59e0b;font-weight:700">⚠️ Daily limit reached. One more trade will cross it.</div>':''}${over.length?'<div class="mu" style="margin-top:10px">Days over the limit:</div>'+over.map(([d,n])=>`<div class="row"><span>${d}</span><b class="neg">${n} trades</b></div>`).join(''):''}</div>`}
+function renderHome(){$('mon').insertAdjacentHTML('beforeend',convCard());const ym=today().slice(0,7),h=[...S.home].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id).slice(0,60);
   $('home').innerHTML=`<div class="card"><h2>➕ Give money</h2><div class="g2"><select id="hw"><option>Father</option><option>Mother</option></select><input id="ha" type="number" placeholder="Amount (₹)"></div>
   <div class="g2" style="margin:8px 0"><input id="hn" list="needs" placeholder="Need (e.g. Medicine)"><input id="hd" type="date" value="${today()}"></div>
   <datalist id="needs"><option>Medicine</option><option>Food</option><option>Hospital</option><option>Clothes</option><option>Bills</option><option>Household</option><option>Pocket money</option></datalist>
@@ -74,6 +88,14 @@ function renderHome(){const ym=today().slice(0,7),h=[...S.home].sort((a,b)=>(b.d
   <div class="card"><h2>📊 Summary</h2>${[['Total given','',''],['This month','',ym],['Father – total','Father',''],['Father – this month','Father',ym],['Mother – total','Mother',''],['Mother – this month','Mother',ym]].map(([l,w,m])=>`<div class="row"><span>${l}</span><b>${fmt(hSum(w,m),'INR')}</b></div>`).join('')}</div>
   <div class="card"><h2>📝 Entries</h2>${h.map(x=>`<div class="row"><div><b>${x.to}</b>${x.need?' · '+x.need:''}<div class="mu">${x.date}${x.note?' · '+x.note:''}</div></div><div><b>${fmt(x.amount,'INR')}</b><button class="x" onclick="delH(${x.id})">✕</button></div></div>`).join('')||'<div class="mu">Nothing yet</div>'}</div>`}
 function addH(){if(!+v('ha'))return;S.home.push({id:Date.now(),date:v('hd')||today(),to:$('hw').value,amount:+v('ha'),need:v('hn'),note:v('hm')});save()}
+function convCard(){const l=[...S.xfer].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id).slice(0,30);
+  return`<div class="card"><h2>🔁 Convert SAR → INR</h2><div class="g2"><input id="xs" type="number" step="any" placeholder="SAR amount" oninput="xcalc()"><input id="xr" type="number" step="any" placeholder="Rate (₹ per SAR)" oninput="xcalc()"></div>
+  <div class="g2" style="margin:8px 0"><input id="xi" type="number" step="any" placeholder="INR received"><input id="xd" type="date" value="${today()}"></div>
+  <input id="xn" placeholder="Note (optional)" style="margin-bottom:8px"><div class="mu" style="margin-bottom:10px">Moves money from SAR ACCOUNT to INR ACCOUNT. Not counted as income or expense.</div><button onclick="addX()">Convert</button>
+  ${l.map(x=>`<div class="row"><div><b>${fmt(x.sar,'SAR')} → ${fmt(x.inr,'INR')}</b><div class="mu">${x.date} · rate ${x.rate}${x.note?' · '+x.note:''}</div></div><button class="x" onclick="delX(${x.id})">✕</button></div>`).join('')}</div>`}
+function xcalc(){const a=+$('xs').value,r=+$('xr').value;if(a>0&&r>0)$('xi').value=+(a*r).toFixed(2)}
+function addX(){const sar=+v('xs'),r=+v('xr');let inr=+v('xi')||sar*r;if(!(sar>0&&inr>0))return;S.xfer.push({id:Date.now(),date:v('xd')||today(),sar,rate:r||+(inr/sar).toFixed(4),inr:+inr.toFixed(2),note:v('xn')});save()}
+function delX(id){if(confirm('Delete?')){S.xfer=S.xfer.filter(x=>x.id!=id);save()}}
 function delH(id){if(confirm('Delete?')){S.home=S.home.filter(x=>x.id!=id);save()}}
 function render(){
   nav();TABS.forEach(k=>$(k).classList.toggle('hide',k!=tab));
@@ -82,10 +104,12 @@ function render(){
     const L=sc(S.liabilities,c,'balance'),V=sc(S.investments,c,'current'),
     gain=sc(S.investments,c,'current')-sc(S.investments,c,'invested'),cp=cpl(),
     inc=sc(mt.filter(x=>x.kind=='Income'),c,'amount'),exp=sc(mt.filter(x=>x.kind=='Expense'),c,'amount'),nw=V-L;
+    const cash=(+S.open[c]||0)+sc(S.tx.filter(x=>x.kind=='Income'),c,'amount')-sc(S.tx.filter(x=>x.kind=='Expense'),c,'amount')+(c=='INR'?S.xfer.reduce((t,x)=>t+(+x.inr||0),0)-hSum():-S.xfer.reduce((t,x)=>t+(+x.sar||0),0)),
+    cvt=c=='INR'?S.xfer.reduce((t,x)=>t+(+x.inr||0),0):S.xfer.reduce((t,x)=>t+(+x.sar||0),0);
     return`<div class="card" style="border-top-color:${ACOL[c]}"><h3 style="color:${ACOL[c]};font-size:19px">${AIC[c]} ${ACC[c]}</h3><div class="mu">${c=='HOME'?'Balance (Lent − Borrowed)':'Net worth'}</div><div class="big ${cls(nw)}">${fmt(nw,c)}</div>
     <div class="g2" style="margin-top:10px"><div><div class="mu">${c=='HOME'?'Borrowed':'Liabilities'}</div><b class="neg">${fmt(L,c)}</b></div><div><div class="mu">${c=='HOME'?'Lent':'Investments'}</div><b>${fmt(V,c)}</b></div>
     ${c=='HOME'?'':`<div><div class="mu">Investment P&L</div><b class="${cls(gain)}">${sg(gain)}</b></div>`}${c=='INR'?`<div><div class="mu">Crypto P&L</div><b class="${cls(cp)}">${sg(cp)}</b></div><div><div class="mu">Crypto capital</div><b>${fmt(ccap(),'INR')}</b></div>`:''}</div>
-    <div class="row" style="margin-top:10px"><span class="mu">This month</span><span><span class="pos">+${inc.toLocaleString('en-IN')}</span> / <span class="neg">−${exp.toLocaleString('en-IN')}</span> = <b class="${cls(inc-exp)}">${sg(inc-exp)}</b></span></div></div>`}).join('')+homeCard();
+    <div class="row" style="margin-top:10px"><span class="mu">Cash balance</span><b class="${cls(cash)}">${fmt(cash,c)}</b></div>${cvt?`<div class="row"><span class="mu">${c=='INR'?'Received from SAR':'Converted to INR'}</span><b>${fmt(cvt,c)}</b></div>`:''}<div class="row"><span class="mu">This month</span><span><span class="pos">+${inc.toLocaleString('en-IN')}</span> / <span class="neg">−${exp.toLocaleString('en-IN')}</span> = <b class="${cls(inc-exp)}">${sg(inc-exp)}</b></span></div></div>`}).join('')+homeCard();
   $('liab').innerHTML=`<div class="card"><h2>➕ Add liability</h2>
   <input id="ln" placeholder="Name (e.g. Car loan, Friend)"><div class="g3" style="margin:8px 0"><input id="lt" type="number" placeholder="Total"><input id="lb" type="number" placeholder="Balance left">${curSel('lc')}</div><button onclick="addL()">Add</button></div>
   <div class="card"><h2>💳 Liabilities</h2><div class="mu">${CUR.map(c=>(c=='HOME'?'Home (Borrowed)':c)+': '+fmt(sc(S.liabilities,c,'balance'),c)).join(' · ')}</div>${S.liabilities.map((x,i)=>`<div class="row"><div><b>${x.name}</b>
@@ -94,14 +118,14 @@ function render(){
   $('inv').innerHTML=`<div class="card"><h2>➕ Add investment</h2>
   <input id="in" placeholder="Name (e.g. Nifty SIP, Gold)"><div class="g3" style="margin:8px 0"><select id="it"><option>SIP</option><option>FD</option><option>Stock</option><option>Gold</option><option>Other</option></select><input id="ii" type="number" placeholder="Invested">${curSel('ik')}</div>
   <input id="ic" type="number" placeholder="Current value" style="margin-bottom:8px"><button onclick="addI()">Add</button><div class="mu" style="margin-top:6px">For crypto, use the Crypto tab.</div></div>
-  <div class="card"><h2>📈 Investments</h2><div class="mu">${CUR.map(c=>(c=='HOME'?'Home (Lent)':c)+': '+fmt(sc(S.investments,c,'current'),c)).join(' · ')}</div>${S.investments.map((x,i)=>{const g=x.current-x.invested;return`<div class="row"><div><b>${x.name}</b><div class="mu">${cu(x)=='HOME'?'Lent · ':''}${x.type} · invested ${fmt(x.invested,cu(x))}</div></div>
-  <div style="text-align:right"><b>${fmt(x.current,cu(x))}</b><div class="mu ${cls(g)}">${sg(g)}</div><button class="s" onclick="upd('investments',${i},'current','Current value')">Update</button><button class="x" onclick="del('investments',${i})">✕</button></div></div>`}).join('')||'<div class="mu">None yet</div>'}</div>`;
+  <div class="card"><h2>📈 Investments</h2><div class="mu">${CUR.map(c=>(c=='HOME'?'Home (Lent)':c)+': '+fmt(sc(S.investments,c,'current'),c)).join(' · ')}</div>${S.investments.map((x,i)=>{const g=x.current-x.invested;return`<div class="row"><div><b>${x.name}</b><div class="mu">${cu(x)=='HOME'?'Lent · ':''}${x.type} · invested ${fmt(x.invested,cu(x))}${x.withdrawn?' · withdrawn '+fmt(x.withdrawn,cu(x)):''}</div></div>
+  <div style="text-align:right"><b>${fmt(x.current,cu(x))}</b><div class="mu ${cls(g)}">${sg(g)}</div><button class="s" onclick="wd(${i})">Withdraw</button> <button class="s" onclick="upd('investments',${i},'current','Current value')">Update</button><button class="x" onclick="del('investments',${i})">✕</button></div></div>`}).join('')||'<div class="mu">None yet</div>'}</div>`;
   const cr=S.crypto.filter(x=>x.kind).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id),sm=k=>cr.filter(x=>x.kind==k).reduce((t,x)=>t+(+x.amount||0),0),tp=sm('Profit')-sm('Loss'),cap=sm('Capital')-sm('Withdraw'),
   plats=[...new Set(cr.map(x=>x.platform))],sgn={Capital:1,Profit:1,Withdraw:-1,Loss:-1},kc={Profit:'pos',Loss:'neg',Withdraw:'neg'};
-  $('cry').innerHTML=`<div class="card"><h2>🪙 Crypto entry (INR)</h2>
+  $('cry').innerHTML=tradeBanner()+`<div class="card"><h2>🪙 Crypto entry (INR)</h2>
   <div class="g2"><select id="cl">${PLAT.map(x=>`<option>${x}</option>`).join('')}</select><select id="ck"><option value="Capital">💵 Capital added</option><option value="Withdraw">🏧 Withdraw</option><option value="Profit">📈 Profit</option><option value="Loss">📉 Loss</option></select></div>
   <div class="g2" style="margin:8px 0"><input id="ca" type="number" step="any" placeholder="Amount (₹)"><input id="cd" type="date" value="${today()}"></div>
-  <input id="cn" placeholder="Note (optional)" style="margin-bottom:8px"><button onclick="addC()">Add</button></div>
+  <input id="cn" placeholder="Note (optional)" style="margin-bottom:10px"><label style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><input type="checkbox" id="cx" checked style="width:26px;height:26px;flex:none"><span class="mu">For Capital / Withdraw: also record in INR ACCOUNT (Money tab)</span></label><button onclick="addC()">Add</button></div>
   <div class="card"><h2>📊 Summary</h2><div class="g2"><div><div class="mu">Capital (net)</div><b>${fmt(cap,'INR')}</b></div><div><div class="mu">Balance (capital + P&L)</div>${cap?`<b class="${cls(cap+tp)}">${fmt(cap+tp,'INR')}</b>`:'<span class="mu">Add capital to see</span>'}</div>
   <div><div class="mu">Profit</div><b class="pos">${fmt(sm('Profit'),'INR')}</b></div><div><div class="mu">Loss</div><b class="neg">${fmt(sm('Loss'),'INR')}</b></div></div>
   <div class="row"><span>Net P&L</span><b class="${cls(tp)}">${sg(tp)}</b></div>
@@ -115,8 +139,9 @@ function render(){
   <input id="mn" placeholder="Note (optional)" style="margin-bottom:8px"><button onclick="addT()">Add</button></div>
   <div class="card"><h2>🗓️ This month</h2>${CUR.map(c=>`<div class="row"><b>${ACC[c]}</b><span><span class="pos">+${fmt(sc(mt.filter(x=>x.kind=='Income'),c,'amount'),c)}</span> <span class="neg">−${fmt(sc(mt.filter(x=>x.kind=='Expense'),c,'amount'),c)}</span></span></div>`).join('')}</div>
   <div class="card"><h2>🕑 Recent</h2>${list.map(x=>`<div class="row"><div><b>${x.cat||x.kind}</b><div class="mu">${x.date}${x.note?' · '+x.note:''}</div></div><div><b class="${x.kind=='Income'?'pos':'neg'}">${x.kind=='Income'?'+':'−'}${fmt(x.amount,cu(x))}</b><button class="x" onclick="delT(${x.id})">✕</button></div></div>`).join('')||'<div class="mu">Nothing yet</div>'}</div>`;
-  renderDay();renderHome();
-  $('set').innerHTML=`<div class="card"><h2>🔄 Google Sheet sync</h2><div class="mu" style="margin-bottom:8px">Paste your Apps Script Web App URL and PIN.</div>
+  renderDay();renderMiss();renderHome();
+  $('set').innerHTML=`<div class="card"><h2>🏦 Opening balance</h2><div class="mu" style="margin-bottom:8px">Cash you already had in each account. Used for Cash balance on Home.</div><div class="g2"><input type="number" placeholder="INR" value="${S.open.INR||''}" onchange="S.open.INR=+this.value||0;save()"><input type="number" placeholder="SAR" value="${S.open.SAR||''}" onchange="S.open.SAR=+this.value||0;save()"></div></div>
+  <div class="card"><h2>🔄 Google Sheet sync</h2><div class="mu" style="margin-bottom:8px">Paste your Apps Script Web App URL and PIN.</div>
   <input id="su" placeholder="Web app URL" value="${S.url||''}"><input id="sp" type="password" placeholder="PIN" value="${S.pin||''}" style="margin:8px 0">
   <div class="g2"><button onclick="S.url=$('su').value.trim();S.pin=$('sp').value;save();push()">Save & push</button><button class="s" onclick="S.url=$('su').value.trim();S.pin=$('sp').value;pull()">Load from Sheet</button></div>
   <div class="mu" style="margin-top:10px">${msg}</div></div>`;
@@ -132,11 +157,19 @@ const v=id=>$(id).value.trim();
 function addL(){if(!v('ln'))return;S.liabilities.push({id:Date.now(),name:v('ln'),total:+v('lt')||+v('lb'),balance:+v('lb')||+v('lt'),cur:$('lc').value});save()}
 function addI(){if(!v('in'))return;S.investments.push({id:Date.now(),name:v('in'),type:$('it').value,invested:+v('ii'),current:+v('ic')||+v('ii'),cur:$('ik').value});save()}
 function addT(){if(!+v('ma'))return;S.tx.push({id:Date.now(),date:v('md')||today(),kind:$('mk').value,cat:v('mg'),amount:+v('ma'),cur:$('mc').value,note:v('mn')});save()}
-function addC(){if(!+v('ca'))return;S.crypto.push({id:Date.now(),date:v('cd')||today(),platform:$('cl').value,kind:$('ck').value,amount:Math.abs(+v('ca')),note:v('cn')});save()}
+function addC(){if(!+v('ca'))return;const id=Date.now(),k=$('ck').value,e={id,date:v('cd')||today(),platform:$('cl').value,kind:k,amount:Math.abs(+v('ca')),note:v('cn')};
+  if(k=='Profit'||k=='Loss'){const n=S.crypto.filter(x=>x.date==e.date&&(x.kind=='Profit'||x.kind=='Loss')).length;if(n>=3&&!confirm('⚠️ Warning: this will be trade #'+(n+1)+' on '+e.date+'. More than 3 trades in a day. Add anyway?'))return}
+  if($('cx').checked&&(k=='Capital'||k=='Withdraw')){e.mid=id+1;S.tx.push({id:e.mid,date:e.date,kind:k=='Capital'?'Expense':'Income',cat:k=='Capital'?'Crypto capital':'Crypto withdraw',amount:e.amount,cur:'INR',note:e.platform})}
+  S.crypto.push(e);save()}
 function upd(c,i,k,l){const n=prompt(l+':',S[c][i][k]);if(n!==null&&!isNaN(n)){S[c][i][k]=+n;save()}}
 function pay(i){const x=S.liabilities[i],n=+prompt('Repayment amount ('+cu(x)+') for '+x.name+':');if(n>0){x.balance=Math.max(0,(+x.balance||0)-n);S.tx.push({id:Date.now(),date:today(),kind:'Expense',cat:'Loan payment',amount:n,cur:cu(x),note:x.name});save()}}
+function wd(i){const x=S.investments[i],n=+prompt('Withdraw amount ('+cu(x)+') from '+x.name+':');
+  if(!(n>0))return;if(n>x.current)return alert('More than the current value ('+x.current+')');
+  const r=(x.current-n)/x.current;x.invested=+(x.invested*r).toFixed(2);x.current=+(x.current-n).toFixed(2);x.withdrawn=(+x.withdrawn||0)+n;save()}
 function del(c,i){if(confirm('Delete?')){S[c].splice(i,1);save()}}
 function delT(id){if(confirm('Delete?')){S.tx=S.tx.filter(x=>x.id!=id);save()}}
-function delC(id){if(confirm('Delete?')){S.crypto=S.crypto.filter(x=>x.id!=id);save()}}
+function delC(id){if(confirm('Delete?')){const e=S.crypto.find(x=>x.id==id);if(e&&e.mid)S.tx=S.tx.filter(t=>t.id!=e.mid);S.crypto=S.crypto.filter(x=>x.id!=id);save()}}
 render();
+window.addEventListener('online',()=>{if(S.url)push()});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
